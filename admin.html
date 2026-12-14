@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>habibi.shop_tj — Админ-панель</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f1ec;
+      --surface: #ffffff;
+      --soft: #ece6dc;
+      --ink: #1b1917;
+      --muted: #686159;
+      --accent: #7c5c3e;
+      --border: #dfd7cb;
+      --ok: #1f6e43;
+      --err: #a82828;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Manrope", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    .login-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+    }
+
+    .login-card h1 {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 30px;
+      margin-bottom: 6px;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--soft);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel h2 {
+      font-size: 18px;
+      margin-bottom: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .btn {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--accent); }
+
+    .btn-secondary {
+      background: var(--soft);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: #fdecec;
+      color: var(--err);
+      border: 1px solid #f2c2c2;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--soft);
+    }
+
+    .msg-ok { color: var(--ok); font-size: 13px; font-weight: 600; margin-top: 6px; }
+    .msg-err { color: var(--err); font-size: 13px; font-weight: 600; margin-top: 6px; }
+
+    .prod-thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrap" id="loginScreen">
+    <form class="login-card" onsubmit="handleLogin(event)">
+      <h1>habibi.shop_tj</h1>
+      <p style="color:var(--muted);font-size:13.5px;margin-bottom:16px;">Вход в панель управления</p>
+      <div class="field">
+        <label for="adminPass">Пароль</label>
+        <input id="adminPass" type="password" placeholder="Введите пароль" autocomplete="current-password" required />
+      </div>
+      <button class="btn" style="width:100%;" type="submit">Войти</button>
+      <div id="loginError" class="msg-err"></div>
+    </form>
+  </div>
+
+  <div id="adminApp" style="display:none;">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">habibi.shop_tj • Админка</div>
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="orders" onclick="switchAdminTab('orders')">Заказы (<span id="ordersBadge">0</span>)</button>
+          <button class="tab-btn" data-tab="promos" onclick="switchAdminTab('promos')">Акции и промокоды</button>
+          <button class="tab-btn" data-tab="payment" onclick="switchAdminTab('payment')">Оплата QR</button>
+          <button class="tab-btn" data-tab="products" onclick="switchAdminTab('products')">Товары (<span id="productsBadge">0</span>)</button>
+        </div>
+        <button class="btn-secondary" onclick="logoutAdmin()">Выйти</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Заказы -->
+      <section id="tab-orders">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <h2 style="margin:0;">Заказы покупателей</h2>
+            <button class="btn-secondary" onclick="renderAdminAll()">Обновить список</button>
+          </div>
+          <div id="ordersList"></div>
+        </div>
+      </section>
+
+      <!-- Акции и промокоды -->
+      <section id="tab-promos" style="display:none;">
+        <div class="grid-2">
+          <div class="panel">
+            <h2>Строка объявлений и общая скидка</h2>
+            <div class="field">
+              <label for="bannerInput">Текст верхней строки витрины</label>
+              <input id="bannerInput" type="text" placeholder="Например, Новое поступление покрывал — доставка по Душанбе" />
+            </div>
+            <div class="field">
+              <label for="globalDiscountInput">Общая скидка на весь магазин (%)</label>
+              <input id="globalDiscountInput" type="number" min="0" max="90" step="1" placeholder="0" />
+            </div>
+            <button class="btn" onclick="saveStoreSettings()">Сохранить и применить на витрине</button>
+            <div id="storeSettingsMsg"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Скрытые промокоды</h2>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+              Промокоды не выводятся на витрине — покупатель вводит их вручную в корзине.
+            </p>
+            <div class="field">
+              <label for="newPromoCode">Код промокода</label>
+              <input id="newPromoCode" type="text" placeholder="Например, HABIBI10" />
+            </div>
+            <div class="field">
+              <label for="newPromoPercent">Размер скидки (%)</label>
+              <input id="newPromoPercent" type="number" min="1" max="90" step="1" placeholder="10" />
+            </div>
+            <button class="btn" onclick="addPromoCode()">Добавить промокод</button>
+            <div id="promoMsg"></div>
+
+            <div id="promosList" style="margin-top:16px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Оплата QR -->
+      <section id="tab-payment" style="display:none;">
+        <div class="panel" style="max-width:640px;">
+          <h2>Реквизиты оплаты «Душанбе Сити QR»</h2>
+          <div class="field">
+            <label for="payTitle">Заголовок способа оплаты</label>
+            <input id="payTitle" type="text" placeholder="Душанбе Сити QR" />
+          </div>
+          <div class="field">
+            <label for="payReceiver">Получатель / аккаунт</label>
+            <input id="payReceiver" type="text" placeholder="habibi.shop_tj" />
+          </div>
+          <div class="field">
+            <label for="payNote">Подсказка для покупателя</label>
+            <input id="payNote" type="text" placeholder="Укажите ваше имя в комментарии к переводу" />
+          </div>
+          <div class="field">
+            <label for="payQrUrl">Ссылка на картинку QR-кода (URL)</label>
+            <input id="payQrUrl" type="text" placeholder="https://..." />
+          </div>
+          <div class="field">
+            <label for="payQrFile">Или загрузить файл QR-кода</label>
+            <input id="payQrFile" type="file" accept="image/*" onchange="handleQrFileUpload(event)" />
+          </div>
+          <button class="btn" onclick="savePaymentConfig()">Сохранить настройки QR</button>
+          <div id="paymentMsg"></div>
+        </div>
+      </section>
+
+      <!-- Товары -->
+      <section id="tab-products" style="display:none;">
+        <div class="grid-2">
+          <div class="panel">
+            <h2 id="productFormTitle">Добавить товар</h2>
+            <input type="hidden" id="editProductId" />
+            <div class="field">
+              <label for="prodTitle">Название товара</label>
+              <input id="prodTitle" type="text" placeholder="Например, Покрывало «Самарканд»" />
+            </div>
+            <div class="field">
+              <label for="prodCategory">Категория / коллекция</label>
+              <input id="prodCategory" type="text" placeholder="Покрывала, Постельное бельё, Пледы..." />
+            </div>
+            <div class="field">
+              <label for="prodPrice">Базовая цена (сомони)</label>
+              <input id="prodPrice" type="number" min="1" step="1" placeholder="450" />
+            </div>
+            <div class="field">
+              <label for="prodImage">Ссылка на фото (URL)</label>
+              <input id="prodImage" type="text" placeholder="https://..." />
+            </div>
+            <div class="field">
+              <label for="prodImageFile">Или выбрать фото с устройства</label>
+              <input id="prodImageFile" type="file" accept="image/*" onchange="handleProductImageFile(event)" />
+            </div>
+            <div class="field">
+              <label for="prodDesc">Описание</label>
+              <textarea id="prodDesc" rows="3" placeholder="Состав ткани, размеры, особенности..."></textarea>
+            </div>
+            <div class="row-actions">
+              <button class="btn" onclick="saveProduct()">Сохранить товар</button>
+              <button class="btn-secondary" type="button" onclick="resetProductForm()">Очистить форму</button>
+            </div>
+            <div id="productMsg"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Список товаров на витрине</h2>
+            <div id="adminProductsList"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDMxFd-lE0h6daHmOi4TkWGUU6yASLQdAk",
+      authDomain: "game-161b4.firebaseapp.com",
+      projectId: "game-161b4",
+      storageBucket: "game-161b4.firebasestorage.app",
+      messagingSenderId: "995900915482",
+      appId: "1:995900915482:web:b18eb48ef49950270b36a3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const storeRef = doc(db, "habibi_shop_tj", "store_state");
+
+    const ADMIN_PASS = "1985";
+    const SESSION_KEY = "habibi_tj_admin_auth_v1";
+
+    const KEYS = {
+      products: "habibi_tj_v1_products",
+      orders: "habibi_tj_v1_orders",
+      promos: "habibi_tj_v1_promos",
+      banner: "habibi_tj_v1_promo_banner",
+      discount: "habibi_tj_v1_global_discount",
+      payment: "habibi_tj_v1_payment_config"
+    };
+
+    const channel = typeof BroadcastChannel !== "undefined"
+      ? new BroadcastChannel("habibi_shop_tj_sync")
+      : null;
+
+    let currentAdminTab = "orders";
+    let formsHydrated = false;
+    let cloudReady = false;
+
+    function readJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeJson(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function getSharedPayload() {
+      return {
+        products: readJson(KEYS.products, []),
+        orders: readJson(KEYS.orders, []),
+        promos: readJson(KEYS.promos, []),
+        banner: readJson(KEYS.banner, ""),
+        discount: Number(readJson(KEYS.discount, 0)) || 0,
+        payment: readJson(KEYS.payment, {
+          title: "Душанбе Сити QR",
+          receiver: "habibi.shop_tj",
+          note: "Укажите ваше имя в комментарии к переводу",
+          qrImage: ""
+        }),
+        updatedAt: Date.now()
+      };
+    }
+
+    async function pushCloudState() {
+      if (channel) channel.postMessage({ type: "sync", ts: Date.now() });
+      if (!cloudReady) return;
+      try {
+        await setDoc(storeRef, getSharedPayload(), { merge: true });
+      } catch (err) {
+        console.warn("Firestore sync warning:", err);
+      }
+    }
+
+    function formatSom(num) {
+      return `${Number(num || 0).toLocaleString("ru-RU")} сомони`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const pass = document.getElementById("adminPass").value;
+      if (pass === ADMIN_PASS) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        document.getElementById("loginError").textContent = "";
+        showAdminWorkspace();
+      } else {
+        document.getElementById("loginError").textContent = "Неверный пароль";
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem(SESSION_KEY);
+      formsHydrated = false;
+      document.getElementById("adminApp").style.display = "none";
+      document.getElementById("loginScreen").style.display = "grid";
+      document.getElementById("adminPass").value = "";
+    }
+
+    function showAdminWorkspace() {
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("adminApp").style.display = "block";
+      hydrateFormsOnce();
+      renderAdminAll();
+    }
+
+    function switchAdminTab(tab) {
+      currentAdminTab = tab;
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      ["orders", "promos", "payment", "products"].forEach((t) => {
+        document.getElementById(`tab-${t}`).style.display = t === tab ? "block" : "none";
+      });
+      renderAdminAll();
+    }
+
+    function hydrateFormsOnce() {
+      if (formsHydrated) return;
+      formsHydrated = true;
+      document.getElementById("bannerInput").value = readJson(KEYS.banner, "");
+      document.getElementById("globalDiscountInput").value = readJson(KEYS.discount, 0);
+
+      const pay = readJson(KEYS.payment, {
+        title: "Душанбе Сити QR",
+        receiver: "habibi.shop_tj",
+        note: "Укажите ваше имя в комментарии к переводу",
+        qrImage: ""
+      });
+      document.getElementById("payTitle").value = pay.title || "";
+      document.getElementById("payReceiver").value = pay.receiver || "";
+      document.getElementById("payNote").value = pay.note || "";
+      document.getElementById("payQrUrl").value = pay.qrImage || "";
+    }
+
+    async function saveStoreSettings() {
+      const banner = document.getElementById("bannerInput").value.trim();
+      const rawDisc = Number(document.getElementById("globalDiscountInput").value);
+      const disc = Number.isFinite(rawDisc) ? Math.max(0, Math.min(90, Math.round(rawDisc))) : 0;
+
+      writeJson(KEYS.banner, banner);
+      writeJson(KEYS.discount, disc);
+      await pushCloudState();
+
+      const msg = document.getElementById("storeSettingsMsg");
+      msg.className = "msg-ok";
+      msg.textContent = "Настройки сохранены и переданы на витрину.";
+    }
+
+    async function addPromoCode() {
+      const code = document.getElementById("newPromoCode").value.trim().toUpperCase();
+      const percent = Math.max(1, Math.min(90, Math.round(Number(document.getElementById("newPromoPercent").value))));
+      const msg = document.getElementById("promoMsg");
+
+      if (!code || !percent) {
+        msg.className = "msg-err";
+        msg.textContent = "Укажите код и процент скидки.";
+        return;
+      }
+
+      const promos = readJson(KEYS.promos, []);
+      const idx = promos.findIndex((p) => String(p.code).toUpperCase() === code);
+      const item = { code, percent, active: true };
+
+      if (idx >= 0) promos[idx] = item;
+      else promos.push(item);
+
+      writeJson(KEYS.promos, promos);
+      await pushCloudState();
+
+      document.getElementById("newPromoCode").value = "";
+      document.getElementById("newPromoPercent").value = "";
+      msg.className = "msg-ok";
+      msg.textContent = `Промокод ${code} (${percent}%) сохранён.`;
+      renderPromosList();
+    }
+
+    async function togglePromoActive(code) {
+      const promos = readJson(KEYS.promos, []);
+      const target = promos.find((p) => p.code === code);
+      if (!target) return;
+      target.active = target.active === false ? true : false;
+      writeJson(KEYS.promos, promos);
+      await pushCloudState();
+      renderPromosList();
+    }
+
+    async function deletePromo(code) {
+      const promos = readJson(KEYS.promos, []).filter((p) => p.code !== code);
+      writeJson(KEYS.promos, promos);
+      await pushCloudState();
+      renderPromosList();
+    }
+
+    function renderPromosList() {
+      const promos = readJson(KEYS.promos, []);
+      const box = document.getElementById("promosList");
+      if (!promos.length) {
+        box.innerHTML = `<p style="color:var(--muted);font-size:13.5px;">Промокоды пока не добавлены.</p>`;
+        return;
+      }
+      box.innerHTML = promos
+        .map(
+          (p) => `
+          <div class="list-item">
+            <div>
+              <strong>${escapeHtml(p.code)}</strong> — <span>−${escapeHtml(p.percent)}%</span>
+              <span class="badge" style="margin-left:6px;">${p.active !== false ? "Активен" : "Отключён"}</span>
+            </div>
+            <div class="row-actions">
+              <button class="btn-secondary" onclick="togglePromoActive('${escapeHtml(p.code)}')">
+                ${p.active !== false ? "Отключить" : "Включить"}
+              </button>
+              <button class="btn-danger" onclick="deletePromo('${escapeHtml(p.code)}')">Удалить</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function handleQrFileUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("payQrUrl").value = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function savePaymentConfig() {
+      const cfg = {
+        title: document.getElementById("payTitle").value.trim() || "Душанбе Сити QR",
+        receiver: document.getElementById("payReceiver").value.trim() || "habibi.shop_tj",
+        note: document.getElementById("payNote").value.trim(),
+        qrImage: document.getElementById("payQrUrl").value.trim()
+      };
+      writeJson(KEYS.payment, cfg);
+      await pushCloudState();
+      const msg = document.getElementById("paymentMsg");
+      msg.className = "msg-ok";
+      msg.textContent = "Реквизиты QR-оплаты сохранены.";
+    }
+
+    function handleProductImageFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("prodImage").value = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetProductForm() {
+      document.getElementById("editProductId").value = "";
+      document.getElementById("productFormTitle").textContent = "Добавить товар";
+      document.getElementById("prodTitle").value = "";
+      document.getElementById("prodCategory").value = "";
+      document.getElementById("prodPrice").value = "";
+      document.getElementById("prodImage").value = "";
+      document.getElementById("prodImageFile").value = "";
+      document.getElementById("prodDesc").value = "";
+      document.getElementById("productMsg").textContent = "";
+    }
+
+    async function saveProduct() {
+      const msg = document.getElementById("productMsg");
+      const title = document.getElementById("prodTitle").value.trim();
+      const category = document.getElementById("prodCategory").value.trim() || "Текстиль";
+      const price = Math.round(Number(document.getElementById("prodPrice").value));
+      const image = document.getElementById("prodImage").value.trim();
+      const description = document.getElementById("prodDesc").value.trim();
+      const editId = document.getElementById("editProductId").value;
+
+      if (!title || !price || price <= 0) {
+        msg.className = "msg-err";
+        msg.textContent = "Введите название и корректную цену товара.";
+        return;
+      }
+
+      const products = readJson(KEYS.products, []);
+      if (editId) {
+        const idx = products.findIndex((p) => p.id === editId);
+        if (idx >= 0) {
+          products[idx] = { ...products[idx], title, category, price, image, description };
+        }
+      } else {
+        products.unshift({
+          id: "p-" + Date.now(),
+          title,
+          category,
+          price,
+          image,
+          description
+        });
+      }
+
+      writeJson(KEYS.products, products);
+      await pushCloudState();
+      resetProductForm();
+      msg.className = "msg-ok";
+      msg.textContent = "Товар сохранён и отправлен на витрину.";
+      renderProductsList();
+    }
+
+    function editProduct(id) {
+      const p = readJson(KEYS.products, []).find((item) => item.id === id);
+      if (!p) return;
+      switchAdminTab("products");
+      document.getElementById("editProductId").value = p.id;
+      document.getElementById("productFormTitle").textContent = "Редактировать товар";
+      document.getElementById("prodTitle").value = p.title || "";
+      document.getElementById("prodCategory").value = p.category || "";
+      document.getElementById("prodPrice").value = p.price || "";
+      document.getElementById("prodImage").value = p.image || "";
+      document.getElementById("prodDesc").value = p.description || "";
+    }
+
+    async function deleteProduct(id) {
+      const updated = readJson(KEYS.products, []).filter((p) => p.id !== id);
+      writeJson(KEYS.products, updated);
+      await pushCloudState();
+      renderProductsList();
+    }
+
+    function renderProductsList() {
+      const products = readJson(KEYS.products, []);
+      document.getElementById("productsBadge").textContent = products.length;
+      const box = document.getElementById("adminProductsList");
+      if (!products.length) {
+        box.innerHTML = `<p style="color:var(--muted);">Товаров пока нет.</p>`;
+        return;
+      }
+      box.innerHTML = products
+        .map(
+          (p) => `
+          <div class="list-item">
+            <div style="display:flex;gap:12px;align-items:center;">
+              ${p.image ? `<img class="prod-thumb" src="${escapeHtml(p.image)}" alt="" />` : ""}
+              <div>
+                <strong>${escapeHtml(p.title)}</strong>
+                <div style="font-size:12.5px;color:var(--muted);">${escapeHtml(p.category)} • ${formatSom(p.price)}</div>
+              </div>
+            </div>
+            <div class="row-actions">
+              <button class="btn-secondary" onclick="editProduct('${escapeHtml(p.id)}')">Изменить</button>
+              <button class="btn-danger" onclick="deleteProduct('${escapeHtml(p.id)}')">Удалить</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    async function updateOrderStatus(orderId, status) {
+      const orders = readJson(KEYS.orders, []);
+      const target = orders.find((o) => o.id === orderId);
+      if (!target) return;
+      target.status = status;
+      writeJson(KEYS.orders, orders);
+      await pushCloudState();
+      renderOrdersList();
+    }
+
+    async function deleteOrder(orderId) {
+      const orders = readJson(KEYS.orders, []).filter((o) => o.id !== orderId);
+      writeJson(KEYS.orders, orders);
+      await pushCloudState();
+      renderOrdersList();
+    }
+
+    function renderOrdersList() {
+      const orders = readJson(KEYS.orders, []);
+      document.getElementById("ordersBadge").textContent = orders.length;
+      const box = document.getElementById("ordersList");
+      if (!orders.length) {
+        box.innerHTML = `<p style="color:var(--muted);">Заказов пока нет.</p>`;
+        return;
+      }
+      const statuses = ["Новый", "Подтверждён", "Оплачен", "Доставлен", "Отменён"];
+      box.innerHTML = orders
+        .map((o) => {
+          const itemsText = (o.items || [])
+            .map((i) => `${escapeHtml(i.title)} × ${i.qty}`)
+            .join(", ");
+          const optionsHtml = statuses
+            .map((st) => `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`)
+            .join("");
+          return `
+            <div class="list-item">
+              <div style="max-width:740px;">
+                <div><strong>${escapeHtml(o.id)}</strong> • <span style="color:var(--muted);font-size:12.5px;">${escapeHtml(o.createdAt || "")}</span></div>
+                <div style="margin-top:4px;font-size:14px;">
+                  <strong>${escapeHtml(o.customerName)}</strong> (${escapeHtml(o.customerPhone)}) — ${escapeHtml(o.customerAddress)}
+                </div>
+                <div style="font-size:13px;color:var(--muted);margin-top:4px;">Товары: ${itemsText}</div>
+                <div style="font-size:13px;margin-top:4px;">
+                  Оплата: <strong>${escapeHtml(o.paymentMethod || "")}</strong> •
+                  Итого: <strong>${formatSom(o.total)}</strong>
+                  ${o.promoCode ? ` • Промокод: <span class="badge">${escapeHtml(o.promoCode)}</span>` : ""}
+                </div>
+              </div>
+              <div class="row-actions">
+                <select onchange="updateOrderStatus('${escapeHtml(o.id)}', this.value)" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);">
+                  ${optionsHtml}
+                </select>
+                <button class="btn-danger" onclick="deleteOrder('${escapeHtml(o.id)}')">Удалить</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderAdminAll() {
+      renderOrdersList();
+      renderPromosList();
+      renderProductsList();
+    }
+
+    function applyCloudData(data) {
+      if (!data) return;
+      if (Array.isArray(data.products)) writeJson(KEYS.products, data.products);
+      if (Array.isArray(data.orders)) writeJson(KEYS.orders, data.orders);
+      if (Array.isArray(data.promos)) writeJson(KEYS.promos, data.promos);
+      if (typeof data.banner === "string") writeJson(KEYS.banner, data.banner);
+      if (typeof data.discount === "number") writeJson(KEYS.discount, data.discount);
+      if (data.payment && typeof data.payment === "object") writeJson(KEYS.payment, data.payment);
+
+      if (sessionStorage.getItem(SESSION_KEY) === "1") {
+        renderAdminAll();
+      }
+    }
+
+    onSnapshot(
+      storeRef,
+      (snap) => {
+        cloudReady = true;
+        if (snap.exists()) {
+          applyCloudData(snap.data());
+        }
+      },
+      (err) => {
+        console.warn("Firestore snapshot warning:", err);
+      }
+    );
+
+    window.addEventListener("storage", () => {
+      if (sessionStorage.getItem(SESSION_KEY) === "1") renderAdminAll();
+    });
+
+    if (channel) {
+      channel.onmessage = () => {
+        if (sessionStorage.getItem(SESSION_KEY) === "1") renderAdminAll();
+      };
+    }
+
+    Object.assign(window, {
+      handleLogin,
+      logoutAdmin,
+      switchAdminTab,
+      saveStoreSettings,
+      addPromoCode,
+      togglePromoActive,
+      deletePromo,
+      handleQrFileUpload,
+      savePaymentConfig,
+      handleProductImageFile,
+      resetProductForm,
+      saveProduct,
+      editProduct,
+      deleteProduct,
+      updateOrderStatus,
+      deleteOrder,
+      renderAdminAll
+    });
+
+    if (sessionStorage.getItem(SESSION_KEY) === "1") {
+      showAdminWorkspace();
+    }
+  </script>
+</body>
+</html>
